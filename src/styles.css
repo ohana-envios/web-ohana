@@ -112,3 +112,36 @@ h2 { font-size: 1.35rem; }
 .proposal-alerts-list ul { list-style: none; margin: 0; padding: 0; }
 .proposal-alerts-list li { border-bottom: 1px solid #e2e8ed; padding: 8px 0 12px; }
 .proposal-alerts-list li p { margin: 4px 0; }
+
+/* Layout and navigation aligned with the Ohana prototype. */
+.content, .sidebar { width: min(100%, 1480px); padding-inline: clamp(20px, 5vw, 72px); }
+.content { padding-top: 28px; }
+.app-shell .content { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+.topbar { margin-block: 18px 30px; }
+.topbar h1 { font-size: clamp(2.2rem, 4vw, 3.5rem); letter-spacing: -.06em; }
+.brand { gap: 14px; }
+.brand-mark { width: 52px; height: 52px; border-radius: 17px; }
+.sidebar-footer { font-size: .9rem; line-height: 1.5; }
+.sidebar nav { padding: 8px; gap: 5px; }
+.nav-item { min-height: 52px; padding-inline: 18px; font-size: .95rem; }
+.panel { border-radius: 28px; padding: clamp(24px, 4vw, 48px); }
+.proposal-alerts-list { color: var(--ink); border-color: var(--line); box-shadow: 0 12px 36px rgba(22,34,28,.14); }
+.proposal-alerts-list li { border-color: var(--line); }
+.modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(17, 31, 24, .42); backdrop-filter: blur(4px); }
+.coming-soon-modal { position: relative; width: min(100%, 440px); padding: 36px; text-align: center; border: 1px solid var(--line); border-radius: 28px; background: var(--card); box-shadow: 0 24px 80px rgba(17,31,24,.22); }
+.coming-soon-modal h2 { margin: 14px 0 8px; font-size: 1.55rem; }
+.coming-soon-modal p { margin: 0 0 24px; color: var(--muted); }
+.coming-soon-modal .primary-button { min-width: 150px; }
+.coming-soon-icon { display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 20px; color: var(--brand); background: var(--mint); font-size: 30px; }
+.modal-close { position: absolute; top: 12px; right: 12px; min-height: 40px; width: 40px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: transparent; font-size: 26px; }
+@media (max-width: 700px) {
+  .content, .sidebar { padding-inline: 18px; }
+  .content { padding-top: 18px; }
+  .sidebar { align-items: flex-start; }
+  .sidebar-footer { margin-left: auto; font-size: .72rem; }
+  .topbar { align-items: flex-start; }
+  .account { justify-content: flex-end; flex-wrap: wrap; font-size: .85rem; }
+  .sidebar nav { max-width: calc(100% - 20px); }
+  .nav-item { padding-inline: 13px; }
+  .coming-soon-modal { padding: 32px 24px 26px; }
+}
