@@ -29,6 +29,7 @@ const sections: Section[] = ['Resumen', 'Envíos', 'Clientes', 'Repartidores', '
 function Dashboard({ config }: { config: AppConfig }) {
   const { user, signoutRedirect } = useAuth();
   const [section, setSection] = useState<Section>('Resumen');
+  const [comingSoon, setComingSoon] = useState(false);
   const [accessView, setAccessView] = useState<'directory' | 'pending' | 'email'>('directory');
   const [hasInvite, setHasInvite] = useState(false);
   const [customersRevision, setCustomersRevision] = useState(0);
@@ -119,7 +120,7 @@ function Dashboard({ config }: { config: AppConfig }) {
 
         <nav aria-label="Secciones principales">
           {sections.filter((item) => (item !== 'Usuarios' && item !== 'Repartidores') || admin).map((item) => (
-            <button key={item} type="button" aria-label={item} title={item} aria-current={section === item ? 'page' : undefined} className={`nav-item ${section === item ? 'active' : ''}`} onClick={() => setSection(item)}><span aria-hidden="true">{sectionIcons[item]}</span><span className="nav-name">{item}</span></button>
+            <button key={item} type="button" aria-label={item} title={item} aria-current={section === item ? 'page' : undefined} className={`nav-item ${section === item ? 'active' : ''}`} onClick={() => { if (item === 'Rutas') setComingSoon(true); else setSection(item); }}><span aria-hidden="true">{sectionIcons[item]}</span><span className="nav-name">{item}</span></button>
           ))}
         </nav>
         <div className="sidebar-footer">
@@ -151,8 +152,17 @@ function Dashboard({ config }: { config: AppConfig }) {
             {accessView === 'pending' ? <PendingRegistrations source={sources.registrations} /> :
               accessView === 'email' && canInvite && accessToken ? <UserInvitations config={config} accessToken={accessToken} /> : <UsersPage source={sources.users} />}
           </>)
-          : section === 'Repartidores' ? (admin && courierRequest && <CouriersPage request={courierRequest} />) : section === 'Envíos' ? (admin && courierRequest && sources && <><ShipmentList key={shipmentsRevision} request={courierRequest} downloadReceipt={downloadReceipt} canChangeStatus initialShipmentId={selectedShipmentId} /><DayPlanning key={shipmentsRevision} request={courierRequest} /><ShipmentForm source={sources.customers} request={courierRequest} registrations={sources.registrations} onCreated={() => setShipmentsRevision((v) => v + 1)} /></>) : <SectionPlaceholder section={section} />}
+          : section === 'Repartidores' ? (admin && courierRequest && <CouriersPage request={courierRequest} />) : section === 'Envíos' ? (admin && courierRequest && sources && <><ShipmentList key={shipmentsRevision} request={courierRequest} downloadReceipt={downloadReceipt} canChangeStatus initialShipmentId={selectedShipmentId} /><DayPlanning key={shipmentsRevision} request={courierRequest} /><ShipmentForm source={sources.customers} request={courierRequest} registrations={sources.registrations} onCreated={() => setShipmentsRevision((v) => v + 1)} /></>) : null}
       </main>
+      {comingSoon && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setComingSoon(false); }}>
+        <section className="coming-soon-modal" role="dialog" aria-modal="true" aria-labelledby="coming-soon-title">
+          <button className="modal-close" type="button" aria-label="Cerrar" onClick={() => setComingSoon(false)}>×</button>
+          <span className="coming-soon-icon" aria-hidden="true">↗</span>
+          <h2 id="coming-soon-title">Estamos trabajando en eso..</h2>
+          <p>La planificación de rutas estará disponible próximamente.</p>
+          <button className="primary-button" type="button" onClick={() => setComingSoon(false)}>Entendido</button>
+        </section>
+      </div>}
     </div>
   );
 }
@@ -202,12 +212,6 @@ function UserInvitations({ config, accessToken }: { config: AppConfig; accessTok
   </section>;
 }
 
-function SectionPlaceholder({ section }: { section: Exclude<Section, 'Resumen' | 'Clientes' | 'Usuarios' | 'Repartidores' | 'Envíos'> }) {
-  const descriptions: Record<Exclude<Section, 'Resumen' | 'Clientes' | 'Usuarios' | 'Repartidores' | 'Envíos'>, string> = {
-    Rutas: 'Planificación y asignación de recorridos.',
-  };
-  return <section className="panel placeholder"><span className="eyebrow">PRÓXIMA IMPLEMENTACIÓN</span><h2>{section}</h2><p>{descriptions[section]}</p><p>La estructura de navegación está lista para incorporar esta funcionalidad cuando exista su API.</p></section>;
-}
 
 export default function App({ config }: { config: AppConfig }) {
   const { isLoading, isAuthenticated, error, signinRedirect } = useAuth();
