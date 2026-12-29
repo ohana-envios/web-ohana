@@ -1,9 +1,12 @@
+import './shipments.css';
+import { ShipmentOverview } from './ShipmentOverview';
+import { createPortal } from 'react-dom';
 import { RescheduleProposals } from './RescheduleProposals';
 import { ShipmentRescheduling } from './ShipmentRescheduling';
 import { ShipmentIncidents } from './ShipmentIncidents';
 import { DeliveryEvidence } from './DeliveryEvidence';
 import { ShipmentDelivery } from './ShipmentDelivery';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useId, useState, type FormEvent } from 'react';
 import { ShipmentHistory } from './ShipmentHistory';
 import { ShipmentAssignment } from './ShipmentAssignment';
 import { ShipmentCustody } from './ShipmentCustody';
@@ -20,6 +23,23 @@ const empty = { code: '', customer: '', recipient: '', responsible: '', status: 
 export function ShipmentList({ request, downloadReceipt, own = false, readOnly = false, canChangeStatus = false, onCustodyUpdated, initialShipmentId }: { request: Request; downloadReceipt: (id: string) => Promise<void>; own?: boolean; readOnly?: boolean; canChangeStatus?: boolean; onCustodyUpdated?: () => void; initialShipmentId?: string }) {
   const [draft, setDraft] = useState(empty); const [query, setQuery] = useState(empty); const [page, setPage] = useState(1);
   const [items, setItems] = useState<Summary[]>([]); const [pages, setPages] = useState(0); const [detail, setDetail] = useState<Detail | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const isDetailOpen = detail !== null;
+  useEffect(() => {
+    if (!isDetailOpen) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [isDetailOpen]);
   const [uploading, setUploading] = useState(false);
   const [changingStatus, setChangingStatus] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -69,8 +89,14 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
     catch (reason) { setError(typeof reason === 'object' && reason !== null && 'status' in reason && reason.status === 404 ? 'No se encontraron envíos.' : 'No se pudo realizar la búsqueda.'); }
     finally { setLoading(false); }
   }
-  if (detail) return <section className="panel"><button type="button" onClick={() => setDetail(null)}>Volver a los envíos</button><h2>Envío {detail.code}</h2>
-    <p>Estado: {statuses[detail.status] ?? detail.status} · Prioridad: {detail.priority === 'HIGH' ? 'Alta' : 'Normal'}</p><p>Cliente: {detail.customer.displayName} · Remitente: {detail.senderName}</p><p>Destinatario: {detail.recipientName} · {detail.recipientPhone || 'Sin teléfono'}</p>
+  const detailView = detail ? <section className="panel shipment-screen shipment-modal-panel"><button className="shipment-modal-close" type="button" aria-label="Cerrar detalle" onClick={() => setDetail(null)}>×</button><header className="shipment-detail-header">
+      <h2 id={titleId}>Envío <span className="shipment-code">{detail.code}</span></h2>
+      <div className="shipment-detail-meta">
+        <span className="shipment-status" data-status={detail.status}>{statuses[detail.status] ?? detail.status}</span>
+        <span>Prioridad {detail.priority === 'HIGH' ? 'alta' : 'normal'}</span>
+      </div>
+    </header>
+    <ShipmentOverview shipment={detail} />
     {!own && !readOnly && ['PENDING', 'ASSIGNED'].includes(detail.status) && <section><label>Motivo de cancelación<input maxLength={500} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} /></label><button type="button" disabled={changingStatus || !cancelReason.trim()} onClick={() => void cancelShipment(detail)}>Cancelar envío antes del retiro</button></section>}
     {canChangeStatus && (['PICKED_UP', 'IN_ROUTE', 'IN_DEPOT'].includes(detail.status) || (detail.status === 'RESCHEDULED' && !!detail.pickedUpAt)) && <div><p>Cambiar estado operativo (no modifica la custodia).</p><label>Observación opcional<input maxLength={1000} value={statusObservation} onChange={(e) => setStatusObservation(e.target.value)} /></label>{detail.status !== 'IN_ROUTE' && <button type="button" disabled={changingStatus} onClick={() => void changeStatus(detail, 'IN_ROUTE')}>Marcar en ruta</button>}{detail.status !== 'IN_DEPOT' && <button type="button" disabled={changingStatus} onClick={() => void changeStatus(detail, 'IN_DEPOT')}>Marcar en depósito</button>}</div>}
     {!readOnly && <ShipmentLabel key={detail.id} id={detail.id} request={request} />}
@@ -81,15 +107,32 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
     {canChangeStatus && own && !['DELIVERED', 'CANCELED'].includes(detail.status) && <RescheduleProposals id={detail.id} request={request} admin={false} />}
     {canChangeStatus && <ShipmentIncidents key={detail.id} id={detail.id} request={request} admin={!own} closed={['DELIVERED', 'CANCELED'].includes(detail.status)} onUpdated={() => setHistoryRevision((v) => v + 1)} />}
     {canChangeStatus && <ShipmentCustody key={`${detail.id}-${historyRevision}`} id={detail.id} request={request} onUpdated={() => { setHistoryRevision((v) => v + 1); onCustodyUpdated?.(); }} />}
-    <p>Retiro: {detail.pickupStreet} {detail.pickupNumber}, {detail.pickupLocality}, {detail.pickupDepartment}</p><p>Entrega: {detail.deliveryStreet} {detail.deliveryNumber}, {detail.deliveryLocality}, {detail.deliveryDepartment}</p><p>Paquete: {detail.packages.map((item) => item.description).filter(Boolean).join(', ') || 'Sin descripción'}</p>
-    <p>Registrado: {new Date(detail.createdAt).toLocaleString('es-UY')} · Retiro solicitado: {detail.requestedPickupAt ? new Date(detail.requestedPickupAt).toLocaleString('es-UY') : 'Sin indicar'} · Entrega solicitada: {detail.requestedDeliveryAt ? new Date(detail.requestedDeliveryAt).toLocaleString('es-UY') : 'Sin indicar'}</p>{!own && detail.notes && <p>Observaciones: {detail.notes}</p>}{!readOnly && <>{detail.receipt && <button type="button" onClick={() => void downloadReceipt(detail.id).catch(() => setError('No se pudo descargar el comprobante.'))}>Descargar comprobante</button>}<label>{detail.receipt ? 'Reemplazar comprobante' : 'Adjuntar comprobante'} (PDF, PNG o JPG, hasta 5 MB)<input type="file" disabled={uploading} accept="application/pdf,image/png,image/jpeg" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void uploadReceipt(detail, file); }} /></label><p>Adjuntar un comprobante no confirma el pago.</p>{!own && <ShipmentAssignment id={detail.id} current={detail.assignedCourier ?? null} request={request} onUpdated={() => { void open(detail.id); setHistoryRevision((v) => v + 1); }} />}<ShipmentHistory id={detail.id} request={request} revision={historyRevision} basic={own} /></>}{readOnly && !own && <ShipmentHistory id={detail.id} request={request} revision={historyRevision} />}{error && <p role="alert">{error}</p>}</section>;
-  return <section className="panel"><h2>{own ? 'Mis envíos' : 'Consultar envíos'}</h2><form onSubmit={(event: FormEvent) => { event.preventDefault(); void search(); }}>
+    {!own && detail.notes && <p>Observaciones: {detail.notes}</p>}{!readOnly && <>{detail.receipt && <button type="button" onClick={() => void downloadReceipt(detail.id).catch(() => setError('No se pudo descargar el comprobante.'))}>Descargar comprobante</button>}<label>{detail.receipt ? 'Reemplazar comprobante' : 'Adjuntar comprobante'} (PDF, PNG o JPG, hasta 5 MB)<input type="file" disabled={uploading} accept="application/pdf,image/png,image/jpeg" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void uploadReceipt(detail, file); }} /></label><p>Adjuntar un comprobante no confirma el pago.</p>{!own && <ShipmentAssignment id={detail.id} current={detail.assignedCourier ?? null} request={request} onUpdated={() => { void open(detail.id); setHistoryRevision((v) => v + 1); }} />}<ShipmentHistory id={detail.id} request={request} revision={historyRevision} basic={own} /></>}{readOnly && !own && <ShipmentHistory id={detail.id} request={request} revision={historyRevision} />}{error && <p role="alert">{error}</p>}</section> : null;
+  return <><section className="panel shipment-screen"><h2>{own ? 'Mis envíos' : 'Consultar envíos'}</h2><form className="shipment-filters" onSubmit={(event: FormEvent) => { event.preventDefault(); void search(); }}>
     {([['code', 'Código'], ...(!own ? [['customer', 'Cliente'], ['responsible', 'Repartidor']] as const : []), ['recipient', 'Destinatario']] as const).map(([key, label]) => <label key={key}>{label}<input maxLength={120} value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} /></label>)}
     <label>Estado<select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}><option value="">Todos</option>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
     <label>Prioridad<select value={draft.priority} onChange={(event) => setDraft({ ...draft, priority: event.target.value })}><option value="">Todas</option><option value="NORMAL">Normal</option><option value="HIGH">Alta</option></select></label>
     <label>Registrado desde<input type="datetime-local" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} /></label><label>Registrado hasta<input type="datetime-local" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} /></label>
-    <button type="submit" disabled={loading}>Buscar</button> <button type="button" disabled={loading} onClick={() => { setDirectResult(false); setDraft(empty); setQuery({ ...empty }); setPage(1); setError(''); }}>Limpiar filtros</button>
-  </form>{error && <div><p role="alert">{error}</p><button type="button" disabled={loading} onClick={() => void search()}>Reintentar consulta</button></div>}{loading ? <p>Cargando…</p> : items.length === 0 ? (!error && <p>No se encontraron envíos.</p>) : <ul>{items.map((item) => <li key={item.id}><strong>{item.code}</strong> · {item.recipientName} · {statuses[item.status] ?? item.status} <button type="button" onClick={() => void open(item.id)}>Ver detalle</button></li>)}</ul>}
+    <div className="shipment-filter-actions"><button className="primary-button" type="submit" disabled={loading}>Buscar</button> <button type="button" disabled={loading} onClick={() => { setDirectResult(false); setDraft(empty); setQuery({ ...empty }); setPage(1); setError(''); }}>Limpiar filtros</button></div>
+  </form>{error && <div><p role="alert">{error}</p><button type="button" disabled={loading} onClick={() => void search()}>Reintentar consulta</button></div>}{loading ? <p>Cargando…</p> : items.length === 0 ? (!error && <p>No se encontraron envíos.</p>) : <ul className="shipment-results">{items.map((item) => (
+    <li className="shipment-result" key={item.id}>
+      <div className="shipment-result-info">
+        <strong className="shipment-code">{item.code}</strong>
+        <span className="shipment-recipient">{item.recipientName}</span>
+      </div>
+      <span className="shipment-status" data-status={item.status}>{statuses[item.status] ?? item.status}</span>
+      <button type="button" aria-label={`Ver detalle de ${item.code}`} onClick={() => void open(item.id)}>Ver detalle</button>
+    </li>
+  ))}</ul>}
+    <nav className="shipment-pagination" aria-label="Páginas de envíos">
     <button type="button" disabled={directResult || page <= 1} onClick={() => setPage(page - 1)}>Anterior</button> Página {directResult ? 1 : page} de {Math.max(1, pages)} <button type="button" disabled={directResult || page >= pages} onClick={() => setPage(page + 1)}>Siguiente</button>
-  </section>;
+    </nav>
+  </section>
+    {detailView && createPortal(
+      <dialog ref={dialogRef} className="shipment-modal" aria-labelledby={titleId}
+        onCancel={(event) => { event.preventDefault(); setDetail(null); }}
+        onClick={(event) => { if (event.target === event.currentTarget) setDetail(null); }}>
+        {detailView}
+      </dialog>, document.body)}
+  </>;
 }
