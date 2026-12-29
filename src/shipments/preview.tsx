@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles.css';
+import { LoadingIndicator } from '../components/LoadingIndicator';
 import { ShipmentList } from './ShipmentList';
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);
@@ -39,6 +40,7 @@ if (import.meta.env.DEV) {
     <header><p className="eyebrow">Ohana Envíos</p><h1 style={{ fontSize: 'clamp(28px, 4vw, 44px)' }}>Tus envíos, a mano.</h1></header>
     <aside style={{ marginBlock: 24, color: 'var(--muted)' }}><strong>Vista previa local · Datos ficticios</strong>
       <p>Probá los filtros y abrí «Ver detalle». Esta vista es de consulta y no se conecta a la API.</p></aside>
+    <details style={{ marginBottom: 24 }}><summary>Ver animación de carga</summary><LoadingIndicator label="Preparando tus envíos…" /></details>
     <ShipmentList request={request} downloadReceipt={async () => {}} own readOnly />
   </main></React.StrictMode>);
 } else {

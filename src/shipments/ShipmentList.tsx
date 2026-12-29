@@ -1,4 +1,5 @@
 import './shipments.css';
+import { LoadingIndicator } from '../components/LoadingIndicator';
 import { ShipmentOverview } from './ShipmentOverview';
 import { createPortal } from 'react-dom';
 import { RescheduleProposals } from './RescheduleProposals';
@@ -54,9 +55,10 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
     try { const result = await request<{ receipt: { id: string; version: number } }>(`/api/shipments/${encodeURIComponent(item.id)}/receipt`, { method: item.receipt ? 'PATCH' : 'POST', body }); setDetail({ ...item, receipt: result.receipt }); setHistoryRevision((v) => v + 1); }
     catch { setError('No se pudo guardar el comprobante. Recargá el envío e intentá de nuevo.'); } finally { setUploading(false); }
   }
+  const [loadingMessage, setLoadingMessage] = useState('Cargando envíos…');
   const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   useEffect(() => {
-    const controller = new AbortController(); setLoading(true); setError('');
+    const controller = new AbortController(); setLoadingMessage('Cargando envíos…'); setLoading(true); setError('');
     const params = new URLSearchParams({ page: String(page) });
     for (const [key, value] of Object.entries(query)) if (value) params.set(key, key === 'from' || key === 'to' ? new Date(value).toISOString() : value);
     request<{ items: Summary[]; totalPages: number }>(`/api/shipments?${params}`, { signal: controller.signal }).then((result) => { setItems(result.items); setPages(result.totalPages); }).catch(() => { if (!controller.signal.aborted) { setItems([]); setPages(0); setError('No se pudieron cargar los envíos.'); } }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
@@ -75,12 +77,14 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
     catch { setError('No se pudo cancelar. Revisá el estado y recargá el envío.'); } finally { setChangingStatus(false); }
   }
   async function open(id: string) {
+    setLoadingMessage('Abriendo el envío…');
     setError(''); setCancelReason(''); setStatusObservation(''); setLoading(true);
     try { setDetail(await request<Detail>(`/api/shipments/${encodeURIComponent(id)}`)); }
     catch (reason) { setError(typeof reason === 'object' && reason !== null && 'status' in reason && reason.status === 404 ? 'Este envío no está disponible para tu consulta.' : 'No se pudo cargar el envío. Intentá de nuevo.'); } finally { setLoading(false); }
   }
   useEffect(() => { if (initialShipmentId) void open(initialShipmentId); }, [initialShipmentId]);
   async function search() {
+    setLoadingMessage('Buscando envíos…');
     if (draft.from && draft.to && new Date(draft.from) > new Date(draft.to)) { setError('La fecha inicial debe ser anterior a la final.'); return; }
     const code = directShipmentCode(draft);
     if (!code) { setDirectResult(false); setPage(1); setQuery({ ...draft }); return; }
@@ -96,6 +100,8 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
         <span>Prioridad {detail.priority === 'HIGH' ? 'alta' : 'normal'}</span>
       </div>
     </header>
+    {loading && <LoadingIndicator compact label="Actualizando el envío…" />}
+    {uploading && <LoadingIndicator compact label="Guardando comprobante…" />}
     <ShipmentOverview shipment={detail} />
     {!own && !readOnly && ['PENDING', 'ASSIGNED'].includes(detail.status) && <section><label>Motivo de cancelación<input maxLength={500} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)} /></label><button type="button" disabled={changingStatus || !cancelReason.trim()} onClick={() => void cancelShipment(detail)}>Cancelar envío antes del retiro</button></section>}
     {canChangeStatus && (['PICKED_UP', 'IN_ROUTE', 'IN_DEPOT'].includes(detail.status) || (detail.status === 'RESCHEDULED' && !!detail.pickedUpAt)) && <div><p>Cambiar estado operativo (no modifica la custodia).</p><label>Observación opcional<input maxLength={1000} value={statusObservation} onChange={(e) => setStatusObservation(e.target.value)} /></label>{detail.status !== 'IN_ROUTE' && <button type="button" disabled={changingStatus} onClick={() => void changeStatus(detail, 'IN_ROUTE')}>Marcar en ruta</button>}{detail.status !== 'IN_DEPOT' && <button type="button" disabled={changingStatus} onClick={() => void changeStatus(detail, 'IN_DEPOT')}>Marcar en depósito</button>}</div>}
@@ -114,7 +120,7 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
     <label>Prioridad<select value={draft.priority} onChange={(event) => setDraft({ ...draft, priority: event.target.value })}><option value="">Todas</option><option value="NORMAL">Normal</option><option value="HIGH">Alta</option></select></label>
     <label>Registrado desde<input type="datetime-local" value={draft.from} onChange={(event) => setDraft({ ...draft, from: event.target.value })} /></label><label>Registrado hasta<input type="datetime-local" value={draft.to} onChange={(event) => setDraft({ ...draft, to: event.target.value })} /></label>
     <div className="shipment-filter-actions"><button className="primary-button" type="submit" disabled={loading}>Buscar</button> <button type="button" disabled={loading} onClick={() => { setDirectResult(false); setDraft(empty); setQuery({ ...empty }); setPage(1); setError(''); }}>Limpiar filtros</button></div>
-  </form>{error && <div><p role="alert">{error}</p><button type="button" disabled={loading} onClick={() => void search()}>Reintentar consulta</button></div>}{loading ? <p>Cargando…</p> : items.length === 0 ? (!error && <p>No se encontraron envíos.</p>) : <ul className="shipment-results">{items.map((item) => (
+  </form>{error && <div><p role="alert">{error}</p><button type="button" disabled={loading} onClick={() => void search()}>Reintentar consulta</button></div>}{loading ? <LoadingIndicator label={loadingMessage} /> : items.length === 0 ? (!error && <p>No se encontraron envíos.</p>) : <ul className="shipment-results">{items.map((item) => (
     <li className="shipment-result" key={item.id}>
       <div className="shipment-result-info">
         <strong className="shipment-code">{item.code}</strong>

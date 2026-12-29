@@ -1,0 +1,22 @@
+.ohana-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 164px;
+  padding: 24px;
+  color: var(--brand-dark, #0a5b42);
+}
+.ohana-loading-mark { position: relative; display: inline-grid; place-items: center; width: 64px; height: 64px; flex-shrink: 0; }
+.ohana-loading-track { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ohana-loading-orbit { transform-origin: 32px 32px; animation: ohana-orbit 1.8s linear infinite; }
+.ohana-loading-parcel { width: 26px; height: 26px; }
+.ohana-loading-label { font-size: .9375rem; font-weight: 600; line-height: 1.5; text-align: center; }
+.ohana-loading-compact { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px 0; min-height: 56px; }
+.ohana-loading-compact .ohana-loading-mark { width: 36px; height: 36px; }
+.ohana-loading-compact .ohana-loading-parcel { width: 18px; height: 18px; }
+@keyframes ohana-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ohana-loading-orbit { animation: none; }
+}
