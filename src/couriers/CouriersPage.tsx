@@ -1,3 +1,4 @@
+import { LoadingIndicator } from '../components/LoadingIndicator';
 import { useEffect, useState, type FormEvent } from 'react';
 import { CourierUserLink } from './CourierUserLink';
 
@@ -59,7 +60,7 @@ export function CouriersPage({ request }: { request: Request }) {
       <div><button type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button> <button type="button" disabled={busy} onClick={() => setEditing(false)}>Cancelar</button></div>
     </form>{selected && <CourierUserLink courier={selected} request={request} onChanged={() => { setSelected(null); setEditing(false); setRevision((value) => value + 1); setMessage('Cuenta actualizada.'); }} />}</> : <><button type="button" onClick={() => { setSelected(null); setDraft(blank); setEditing(true); setMessage(''); }}>Agregar repartidor</button>
       <label>Buscar por nombre<input value={search} maxLength={120} onChange={(event) => { setPage(1); setSearch(event.target.value); }} /></label>
-      {loading ? <p>Cargando…</p> : items.length === 0 ? <p>No hay repartidores para mostrar.</p> : <ul>{items.map((item) => <li key={item.id}><strong>{item.displayName}</strong> · {!item.active ? 'Inactivo' : item.available ? 'Disponible' : 'No disponible'} <button type="button" onClick={() => edit(item)}>Ver o editar</button></li>)}</ul>}
+      {loading ? <LoadingIndicator compact label="Cargando repartidores…" /> : items.length === 0 ? <p>No hay repartidores para mostrar.</p> : <ul>{items.map((item) => <li key={item.id}><strong>{item.displayName}</strong> · {!item.active ? 'Inactivo' : item.available ? 'Disponible' : 'No disponible'} <button type="button" onClick={() => edit(item)}>Ver o editar</button></li>)}</ul>}
       <div><button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Anterior</button> Página {page} de {Math.max(pages, 1)} <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)}>Siguiente</button></div>
     </>}
   </section>;

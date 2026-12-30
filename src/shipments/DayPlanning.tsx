@@ -1,3 +1,4 @@
+import { LoadingIndicator } from '../components/LoadingIndicator';
 import { useEffect, useState } from 'react';
 import { planningPayload, selectAssignment, type PlanningCourier, type PlanningDraft, type PlanningRow } from './planning-draft';
 
@@ -31,7 +32,7 @@ export function DayPlanning({ request }: { request: Request }) {
     <label>Fecha<input type="date" value={date} disabled={busy} onChange={(e) => changeDate(e.target.value)} /></label>
     <label>Buscar repartidor<input maxLength={120} value={searchDraft} disabled={busy} onChange={(e) => setSearchDraft(e.target.value)} /></label>
     <button type="button" disabled={loading || busy || !date} onClick={() => { if (search === searchDraft) setRevision((n) => n + 1); else setSearch(searchDraft); }}>Buscar repartidor</button>
-    {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}{loading && <p>Cargando…</p>}
+    {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}{loading && <LoadingIndicator compact label="Cargando la jornada…" />}
     {data && <>{data.moreCouriers && <p>Hay más resultados; buscá por nombre.</p>}{data.items.length ? <ul>{data.items.map((row) => {
       const chosen = selected[row.id]; const visible = data.couriers.some((courier) => courier.id === chosen?.courierId);
       return <li key={row.id}><strong>{row.code}</strong> · {row.recipientName} · {row.plannedFor ? 'Planificado' : 'Sin planificar'}<p>Responsable actual: {row.assignedCourier?.displayName ?? 'Sin asignar'}</p>

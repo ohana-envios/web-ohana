@@ -1,3 +1,4 @@
+import { LoadingIndicator } from './components/LoadingIndicator';
 import { useEffect, useRef, useState } from 'react';
 import type { PendingPage, RegistrationDraft, RegistrationsSource } from './registrations';
 
@@ -40,7 +41,7 @@ export function PendingRegistrations({ source }: { source: RegistrationsSource }
   }
   return <section className="panel user-access-form"><h2>Clientes pendientes</h2>
     {error && <p role="alert">{error} <button className="users-button" type="button" onClick={() => setVersion(n => n + 1)}>Recargar</button></p>}
-    {!data && !error && <p>Cargando solicitudes…</p>}{data && data.items.length === 0 && <p>No hay solicitudes pendientes.</p>}
+    {!data && !error && <LoadingIndicator compact label="Cargando solicitudes…" />}{data && data.items.length === 0 && <p>No hay solicitudes pendientes.</p>}
     {data?.items.map(item => <article key={item.id}><h3>{item.customer.displayName}</h3><p>{item.customer.type === 'PERSON' ? 'Persona' : 'Empresa'} · {item.customer.email} · {item.customer.phone || 'Sin teléfono'}</p>
       {selected === item.id ? <><p>¿Confirmás la habilitación de este cliente y su acceso?</p><button className="users-button" type="button" disabled={busy} onClick={() => void approve(item.id)}>Confirmar habilitación</button><button className="users-button" type="button" disabled={busy} onClick={() => setSelected(null)}>Cancelar</button></> : <button className="users-button" type="button" onClick={() => setSelected(item.id)}>Revisar habilitación</button>}</article>)}
     {data && data.totalPages > 1 && <nav aria-label="Páginas de solicitudes"><button className="users-button" type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Anterior</button> Página {page} de {data.totalPages} <button className="users-button" type="button" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>Siguiente</button></nav>}

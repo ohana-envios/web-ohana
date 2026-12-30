@@ -1,4 +1,5 @@
 import { ProposalAlerts } from './shipments/ProposalAlerts';
+import { LoadingIndicator } from './components/LoadingIndicator';
 import { useAuth } from 'react-oidc-context';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { AppConfig } from './config';
@@ -18,6 +19,7 @@ import { ShipmentList } from './shipments/ShipmentList';
 import { MyCustody } from './shipments/MyCustody';
 import { MyTasks } from './shipments/MyTasks';
 import { DayPlanning } from './shipments/DayPlanning';
+import { ThemeToggle } from './components/ThemeToggle';
 
 type Section = 'Resumen' | 'Envíos' | 'Clientes' | 'Rutas' | 'Usuarios' | 'Repartidores';
 type Health = 'checking' | 'up' | 'down';
@@ -111,7 +113,7 @@ function Dashboard({ config }: { config: AppConfig }) {
 
   if (operationalSession?.user.role === 'CUSTOMER' && operationalSession.token === accessToken && sources && courierRequest) return <SelfCustomerPage source={sources.selfCustomer} request={courierRequest} downloadReceipt={downloadReceipt} name={operationalSession.user.displayName} onExit={() => void signoutRedirect()} />;
 
-  if (operationalSession && (operationalSession.user.role === 'OPERATOR' || operationalSession.user.role === 'COURIER') && operationalSession.token === accessToken && courierRequest) return <main className="content"><header className="topbar"><h1>Hola, {operationalSession.user.displayName}</h1><button type="button" onClick={() => void signoutRedirect()}>Salir</button></header>{operationalSession.user.role === 'COURIER' && <><MyTasks request={courierRequest} externalRevision={custodyRevision} onCustodyUpdated={() => setCustodyRevision((v) => v + 1)} /><MyCustody key={custodyRevision} request={courierRequest} /></>}<ShipmentList request={courierRequest} downloadReceipt={downloadReceipt} own={operationalSession.user.role === 'COURIER'} canChangeStatus={operationalSession.user.role === 'COURIER'} onCustodyUpdated={() => setCustodyRevision((v) => v + 1)} readOnly /></main>;
+  if (operationalSession && (operationalSession.user.role === 'OPERATOR' || operationalSession.user.role === 'COURIER') && operationalSession.token === accessToken && courierRequest) return <main className="content"><header className="topbar"><h1>Hola, {operationalSession.user.displayName}</h1><div className="topbar-actions"><ThemeToggle /><button type="button" onClick={() => void signoutRedirect()}>Salir</button></div></header>{operationalSession.user.role === 'COURIER' && <><MyTasks request={courierRequest} externalRevision={custodyRevision} onCustodyUpdated={() => setCustodyRevision((v) => v + 1)} /><MyCustody key={custodyRevision} request={courierRequest} /></>}<ShipmentList request={courierRequest} downloadReceipt={downloadReceipt} own={operationalSession.user.role === 'COURIER'} canChangeStatus={operationalSession.user.role === 'COURIER'} onCustodyUpdated={() => setCustodyRevision((v) => v + 1)} readOnly /></main>;
 
   return (
     <div className="app-shell">
@@ -129,7 +131,7 @@ function Dashboard({ config }: { config: AppConfig }) {
         </div>
       </aside>
       <main className="content">
-        <header className="topbar"><div><span className="eyebrow">PANEL DE GESTIÓN</span><h1>{section}</h1></div><div className="account">{admin && courierRequest && <ProposalAlerts request={courierRequest} onOpen={(id) => { setSelectedShipmentId(id); setShipmentsRevision((v) => v + 1); setSection('Envíos'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}<span>{user?.profile.name ?? user?.profile.email ?? 'Usuario'}</span><button type="button" onClick={() => void signoutRedirect()}>Salir</button></div></header>
+        <header className="topbar"><div><span className="eyebrow">PANEL DE GESTIÓN</span><h1>{section}</h1></div><div className="account">{admin && courierRequest && <ProposalAlerts request={courierRequest} onOpen={(id) => { setSelectedShipmentId(id); setShipmentsRevision((v) => v + 1); setSection('Envíos'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}<span>{user?.profile.name ?? user?.profile.email ?? 'Usuario'}</span><ThemeToggle /><button type="button" onClick={() => void signoutRedirect()}>Salir</button></div></header>
         {section === 'Resumen' ? (!operationalSession && sessionCheck === 'verified' && sources ? <>
           <div className="access-choices" role="group" aria-label="Acceso a Ohana">
             <button aria-pressed={!hasInvite} onClick={() => setHasInvite(false)}>Solicitar alta</button>
@@ -215,7 +217,7 @@ function UserInvitations({ config, accessToken }: { config: AppConfig; accessTok
 
 export default function App({ config }: { config: AppConfig }) {
   const { isLoading, isAuthenticated, error, signinRedirect } = useAuth();
-  if (isLoading) return <main className="setup"><p>Cargando sesión…</p></main>;
+  if (isLoading) return <main className="setup"><LoadingIndicator label="Cargando tu sesión…" /></main>;
   if (error) return <main className="setup"><div className="setup-card"><h1>No se pudo iniciar sesión</h1><p>{error.message}</p><button className="primary-button" onClick={() => void signinRedirect()}>Reintentar</button></div></main>;
   if (!isAuthenticated) return <main className="login-layout"><div className="login-hero"><span className="brand-mark">O</span><strong>Ohana Envíos</strong></div><div className="login-side"><div className="login-card"><span className="eyebrow">BIENVENIDO</span><h2>Ingresá a Ohana</h2><p>Accedé de forma segura con tu cuenta de la organización.</p><button className="primary-button" onClick={() => void signinRedirect()}>Iniciar sesión <span>→</span></button><p>Si olvidaste tu contraseña, ingresá tu correo en la pantalla de acceso y elegí la opción para recuperarla.</p><button type="button" onClick={() => void signinRedirect()}>Recuperar contraseña</button><small>Si se te pide configurar el segundo factor, seguí los pasos de ZITADEL y confirmá el método antes de volver a Ohana.</small></div></div></main>;
   return <Dashboard config={config} />;
