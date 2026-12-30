@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { LoadingIndicator } from './components/LoadingIndicator';
+import { useEffect, useRef, useState } from 'react';
 import type { AdminRegistrationDraft, RegistrationsSource } from './registrations';
 
 const empty: AdminRegistrationDraft = { displayName: '', type: 'PERSON', phone: '', email: '' };
@@ -30,7 +31,7 @@ export function AdminCustomerRegistration({ source, onCreated }: { source: Regis
       </>}
       <button className="users-button" type="button" disabled={busy} onClick={() => { setOpen(false); setReview(false); setMessage(''); }}>Cancelar</button>
       {review && <button className="users-button" type="button" disabled={busy} onClick={() => setReview(false)}>Volver a editar</button>}
-      <button className="users-button" type="button" disabled={busy || !draft.displayName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())} onClick={() => review ? void save() : setReview(true)}>{busy ? 'Guardando…' : review ? 'Crear cliente y enviar invitación' : 'Revisar alta'}</button>
+      <button className="users-button" type="button" disabled={busy || !draft.displayName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())} onClick={() => review ? void save() : setReview(true)}>{busy ? <><LoadingIndicator compact label="Guardando cliente…" /> Guardando…</> : review ? 'Crear cliente y enviar invitación' : 'Revisar alta'}</button>
     </>}
   </section>;
 }
