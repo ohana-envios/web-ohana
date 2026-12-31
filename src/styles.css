@@ -264,12 +264,21 @@ h2 { font-size: 1.35rem; }
   .login-side { justify-items: stretch; }
 }
 @media (max-width: 520px) {
-  .login-layout { gap: 14px; padding: 22px 18px 32px; }
-  .login-story { margin-top: 28px; }
-  .login-story h1 { font-size: clamp(2.15rem, 11vw, 3rem); }
-  .login-story p { max-width: 34ch; font-size: 1rem; }
-  .login-art { width: 70%; margin-block: -10px -24px; }
-  .login-card { padding: 26px 22px; border-radius: 22px; }
+  .login-layout { align-content: start; gap: 12px; padding: 20px 18px 28px; }
+  .login-brand { gap: 11px; font-size: 1rem; }
+  .login-brand .brand-mark { width: 44px; height: 44px; border-radius: 14px; }
+  .login-story { margin-top: 22px; }
+  .login-story h1 { font-size: clamp(2rem, 9.2vw, 2.45rem); letter-spacing: -.065em; line-height: 1; }
+  .login-story p { max-width: 32ch; margin-top: 9px; font-size: .94rem; line-height: 1.45; }
+  .login-art { width: min(58%, 270px); margin: -5px -10px -30px auto; }
+  .login-card { padding: 24px 22px; border-radius: 22px; }
+  .login-card h2 { margin: 12px 0 8px; font-size: 1.65rem; }
+  .login-card > p { margin-bottom: 16px; font-size: .96rem; line-height: 1.5; }
+  .login-card .primary-button { min-height: 54px; }
+  .login-recovery { margin-top: 17px; padding-top: 15px; }
+  .login-recovery p { margin-bottom: 3px; }
+  .login-card .login-recovery button { min-height: 38px; }
+  .login-card small { margin-top: 14px; font-size: .78rem; line-height: 1.45; }
 }
 @media (prefers-reduced-motion: reduce) {
   .illustration-route { animation: none; }

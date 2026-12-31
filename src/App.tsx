@@ -223,7 +223,7 @@ export default function App({ config }: { config: AppConfig }) {
   if (!isAuthenticated) return <main className="login-layout">
     <section className="login-hero" aria-label="Ohana Envíos">
       <div className="login-brand"><span className="brand-mark" aria-hidden="true">O</span><strong>Ohana Envíos</strong></div>
-      <div className="login-story"><h1>De acá<br />hasta donde importa.</h1><p>Organizá tus envíos y seguí cada recorrido desde un solo lugar.</p></div>
+      <div className="login-story"><h1>Cada envío<br />en su camino.</h1><p>Organizá tus envíos y seguí su recorrido.</p></div>
       <div className="login-art"><ShippingIllustration /></div>
     </section>
     <div className="login-side"><div className="login-card"><span className="eyebrow">TU ESPACIO DE TRABAJO</span><h2>Ingresá a Ohana</h2><p>Accedé de forma segura con tu cuenta de la organización.</p><button className="primary-button" onClick={() => void signinRedirect()}>Iniciar sesión <span aria-hidden="true">→</span></button><div className="login-recovery"><p>¿Olvidaste tu contraseña?</p><button type="button" onClick={() => void signinRedirect()}>Recuperar contraseña</button></div><small>Si se te pide configurar el segundo factor, seguí los pasos de ZITADEL y confirmá el método antes de volver a Ohana.</small></div></div>
