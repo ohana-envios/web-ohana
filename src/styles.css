@@ -198,3 +198,79 @@ h2 { font-size: 1.35rem; }
   .nav-item { padding-inline: 13px; }
   .coming-soon-modal { padding: 32px 24px 26px; }
 }
+
+.login-layout {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+  align-items: center;
+  gap: clamp(40px, 8vw, 120px);
+  width: min(100%, 1320px);
+  max-width: none;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: clamp(28px, 6vh, 72px) clamp(24px, 6vw, 88px);
+  overflow: hidden;
+}
+.login-layout::before {
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  content: '';
+  pointer-events: none;
+  opacity: .32;
+  background:
+    radial-gradient(ellipse at 27% 40%, var(--mint) 0, transparent 42%),
+    repeating-linear-gradient(137deg, transparent 0 46px, var(--line) 47px 48px, transparent 49px 94px);
+  mask-image: linear-gradient(115deg, #000 0, transparent 76%);
+}
+.login-hero { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-width: 0; margin: 0; }
+.login-brand { display: flex; align-items: center; gap: 16px; font-size: 1.25rem; letter-spacing: -.03em; }
+.login-brand .brand-mark { width: 62px; height: 62px; border-radius: 20px; }
+.login-story { max-width: 580px; margin-top: clamp(36px, 6vh, 76px); }
+.login-story h1 { margin: 0; font-size: clamp(2.7rem, 5.5vw, 5rem); letter-spacing: -.075em; line-height: .98; }
+.login-story p { max-width: 440px; margin: 20px 0 0; color: var(--muted); font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.55; }
+.login-art { width: min(100%, 570px); margin: -4px 0 -28px -20px; }
+.shipping-illustration { display: block; width: 100%; overflow: visible; }
+.illustration-route-shadow { stroke: var(--line); stroke-width: 22; stroke-linecap: round; opacity: .72; }
+.illustration-route { stroke: var(--brand); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 12; animation: route-flow 16s linear infinite; }
+.illustration-stop { fill: var(--card); stroke: var(--brand-dark); stroke-width: 4; }
+.illustration-pin { fill: var(--brand); stroke: var(--brand); stroke-width: 2; }
+.illustration-pin circle { fill: var(--bg); stroke: var(--bg); }
+.illustration-box { stroke: var(--brand-dark); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.illustration-box-large { fill: var(--soft); }
+.illustration-box-small { fill: var(--mint); }
+.illustration-spark { fill: var(--brand-dark); }
+.login-side { display: grid; justify-items: center; width: 100%; min-width: 0; }
+.login-card { width: min(100%, 520px); padding: clamp(28px, 4vw, 48px); border-radius: 28px; }
+.login-card h2 { margin: 18px 0 10px; font-size: clamp(1.8rem, 3vw, 2.35rem); letter-spacing: -.055em; }
+.login-card > p { margin: 0 0 22px; line-height: 1.6; }
+.login-card .primary-button { min-height: 60px; border-radius: 16px; }
+.login-recovery { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.login-recovery p { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
+.login-card .login-recovery button { width: auto; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--brand-dark); text-align: left; }
+.login-card .login-recovery button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.login-card small { margin-top: 22px; line-height: 1.55; }
+@keyframes route-flow { to { stroke-dashoffset: -160; } }
+@media (max-width: 900px) {
+  .login-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 24px; width: min(100%, 680px); padding: 28px 24px 44px; }
+  .login-hero { width: min(100%, 560px); }
+  .login-brand .brand-mark { width: 50px; height: 50px; border-radius: 16px; }
+  .login-story { margin-top: 36px; }
+  .login-story h1 { font-size: clamp(2.5rem, 9vw, 4rem); }
+  .login-story p { margin-top: 12px; }
+  .login-art { width: min(78%, 400px); margin: -14px 0 -32px auto; }
+  .login-side { justify-items: stretch; }
+}
+@media (max-width: 520px) {
+  .login-layout { gap: 14px; padding: 22px 18px 32px; }
+  .login-story { margin-top: 28px; }
+  .login-story h1 { font-size: clamp(2.15rem, 11vw, 3rem); }
+  .login-story p { max-width: 34ch; font-size: 1rem; }
+  .login-art { width: 70%; margin-block: -10px -24px; }
+  .login-card { padding: 26px 22px; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .illustration-route { animation: none; }
+}

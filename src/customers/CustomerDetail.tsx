@@ -10,7 +10,7 @@ type DetailState = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; cu
 type Editor = { kind: 'customer' } | { kind: 'address'; address: CustomerAddress | null }
   | { kind: 'customerStatus'; activate: boolean } | { kind: 'addressStatus'; address: CustomerAddress; activate: boolean } | null;
 
-export function CustomerDetail({ id, source, onBack, onUpdated, preview, backLabel = '← Volver a clientes' }: {
+export function CustomerDetail({ id, source, onBack, onUpdated, preview, backLabel = 'Volver a clientes' }: {
   id: string;
   source: CustomersSource;
   preview: boolean;
@@ -88,7 +88,9 @@ export function CustomerDetail({ id, source, onBack, onUpdated, preview, backLab
   }
 
   return <section className="customer-detail" aria-label="Ficha de cliente">
-    <button type="button" className="customer-back" onClick={onBack}>{backLabel}</button>
+    <button type="button" className="customer-back" onClick={onBack}>
+      <span className="customer-back-arrow" aria-hidden="true">←</span><span>{backLabel.replace(/^←\s*/, '')}</span>
+    </button>
     {saved && <p className="customer-save-success" role="status">{preview ? 'Cambios guardados temporalmente en esta vista previa. Se restablecen al recargar.' : 'Cambios guardados.'}</p>}
     {state.kind === 'loading' && <p role="status">Cargando ficha del cliente…</p>}
     {state.kind === 'error' && <div className="panel customer-message" role="alert">
